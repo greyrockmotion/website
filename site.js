@@ -58,7 +58,25 @@
   var work = G.work || {};
   fill("work-heading", work.heading);
   var filmsBox = $("films");
+  // Phones (and small tablets held upright) play the 9:16 cut when a film has one.
+  var phone = window.matchMedia ? window.matchMedia("(max-width: 820px)") : { matches: false };
+  var previews = [];
+  if (hero.preview) previews.push("hero loop");
 
+  function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function thumbOf(src) { return src.replace(/\.jpg$/i, "-thumb.jpg"); }
+
+  function svgIcon(viewBox, points, cls) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", viewBox);
+    s.setAttribute("aria-hidden", "true");
+    if (cls) s.setAttribute("class", cls);
+    var p = document.createElementNS(ns, "polyline");
+    p.setAttribute("points", points);
+    s.appendChild(p);
+    return s;
+  }
   function playIcon() {
     var ns = "http://www.w3.org/2000/svg";
     var s = document.createElementNS(ns, "svg");
@@ -70,24 +88,38 @@
     return s;
   }
 
-  (work.films || []).forEach(function (f) {
-    if (!f || !f.show) return;
-    var art = el("article", "film");
+  var shownFilms = (work.films || []).filter(function (f) { return f && f.show; });
+
+  // What is missing or still a preview is checked once, not on every redraw.
+  shownFilms.forEach(function (f) {
+    if (!f.video) missing.push("film file for " + f.title);
+    else if (!f.poster) missing.push("still picture for " + f.title);
+    if (f.videoVertical && !f.posterVertical) missing.push("9:16 still picture for " + f.title);
+    if (f.preview) previews.push(f.title);
+  });
+
+  function buildFilm(f) {
+    var phoneCut = !!(phone.matches && f.videoVertical);
+    var tall = f.format === "vertical" || phoneCut;
+    var video = phoneCut ? f.videoVertical : f.video;
+    var poster = phoneCut ? (f.posterVertical || f.poster) : f.poster;
+    var stills = (f.stills || []).filter(Boolean);
+
+    var art = el("article", "film" + (tall ? " film--tall" : ""));
+    art.id = "film-" + slug(f.title);
     var media = el("div", "film-media");
     var frame = el("div", "frame");
-    var stills = (f.stills || []).filter(Boolean);
-    var shown = f.poster || stills[0] || "";
 
-    // What the big frame shows before anyone presses play.
-    function showStill(src) {
+    // What the frame shows before anyone presses play.
+    function showPoster() {
       frame.textContent = "";
-      if (src) {
+      if (poster) {
         var img = el("img");
-        img.src = src; img.alt = "Still from " + f.title;
+        img.src = poster; img.alt = "Still from " + f.title;
         img.loading = "lazy";
         frame.appendChild(img);
       }
-      if (f.video) {
+      if (video) {
         var btn = el("button", "play");
         btn.type = "button";
         btn.setAttribute("aria-label", "Play " + f.title);
@@ -100,55 +132,26 @@
     }
 
     function playFilm() {
+      if (!video) return;
       var vid = el("video");
       vid.controls = true; vid.playsInline = true; vid.preload = "auto";
-      if (f.poster) vid.poster = f.poster;
-      vid.src = f.video;
+      vid.setAttribute("playsinline", "");
+      if (poster) vid.poster = poster;
+      vid.src = video;
       frame.textContent = "";
       frame.appendChild(vid);
-      setPressed(-1);
       var started = vid.play();
       if (started && started.catch) started.catch(function () {});
       vid.focus();
     }
+    art.playFilm = playFilm;     // used by the 3D mock-ups to start a film
 
-    showStill(shown);
-    if (!f.video) {
-      missing.push("film file for " + f.title);
-      if (!shown) {
-        frame.classList.add("frame-empty");
-        if (!G.hideDraftBar) frame.appendChild(el("p", "frame-note", "Film not added yet"));
-      }
-    } else if (!f.poster) {
-      missing.push("still picture for " + f.title);
+    showPoster();
+    if (!video && !poster) {
+      frame.classList.add("frame-empty");
+      if (!G.hideDraftBar) frame.appendChild(el("p", "frame-note", "Film not added yet"));
     }
     media.appendChild(frame);
-
-    // Row of stills under the frame. Clicking one shows it large.
-    var thumbs = [];
-    function setPressed(i) {
-      thumbs.forEach(function (t, j) { t.setAttribute("aria-pressed", String(i === j)); });
-    }
-    if (stills.length > 1) {
-      var row = el("div", "thumbs");
-      row.setAttribute("role", "group");
-      row.setAttribute("aria-label", "Stills from " + f.title);
-      stills.forEach(function (src, i) {
-        var b = el("button", "thumb");
-        b.type = "button";
-        b.setAttribute("aria-label", "Show still " + (i + 1) + " of " + stills.length);
-        var t = el("img");
-        t.src = src.replace(/\.jpg$/i, "-thumb.jpg");
-        t.alt = ""; t.loading = "lazy";
-        t.onerror = function () { t.onerror = null; t.src = src; };   // no thumbnail file: use the full still
-        b.appendChild(t);
-        b.addEventListener("click", function () { showStill(src); setPressed(i); });
-        thumbs.push(b);
-        row.appendChild(b);
-      });
-      setPressed(stills.indexOf(shown));
-      media.appendChild(row);
-    }
 
     var text = el("div", "film-text");
     text.appendChild(el("h3", "", f.title));
@@ -156,10 +159,116 @@
     if (f.line) text.appendChild(el("p", "film-line", f.line));
     if (f.label) text.appendChild(el("p", "film-label", f.label));
 
+    // Stills open large in a viewer. Tall films keep them beside the text.
+    if (stills.length) {
+      var grid = el("div", "stills");
+      grid.setAttribute("role", "group");
+      grid.setAttribute("aria-label", "Stills from " + f.title);
+      stills.forEach(function (src, i) {
+        var b = el("button", "still");
+        b.type = "button";
+        b.setAttribute("aria-label", "Open still " + (i + 1) + " of " + stills.length + " from " + f.title);
+        var t = el("img");
+        t.src = thumbOf(src); t.alt = ""; t.loading = "lazy";
+        t.onerror = function () { t.onerror = null; t.src = src; };   // no thumbnail file: use the full still
+        b.appendChild(t);
+        b.addEventListener("click", function () { openViewer(stills, i, f.title, b); });
+        grid.appendChild(b);
+      });
+      (tall ? text : media).appendChild(grid);
+    }
+
     art.appendChild(media);
     art.appendChild(text);
-    filmsBox.appendChild(art);
-  });
+    return art;
+  }
+
+  function renderFilms() {
+    filmsBox.textContent = "";
+    shownFilms.forEach(function (f) { filmsBox.appendChild(buildFilm(f)); });
+  }
+  renderFilms();
+
+  // Turning a tablet or resizing a window swaps between the wide and 9:16 cuts,
+  // but never while a film is playing.
+  function anyPlaying() {
+    return Array.prototype.some.call(filmsBox.querySelectorAll("video"), function (v) { return !v.paused && !v.ended; });
+  }
+  function onPhoneChange() { if (!anyPlaying()) renderFilms(); }
+  if (phone.addEventListener) phone.addEventListener("change", onPhoneChange);
+  else if (phone.addListener) phone.addListener(onPhoneChange);
+
+  // Other scripts (the 3D mock-ups) can start a film by its title.
+  window.GREYROCK_FILMS = {
+    titles: shownFilms.map(function (f) { return f.title; }),
+    play: function (title) {
+      var a = $("film-" + slug(title));
+      if (!a) return;
+      a.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+      if (a.playFilm) a.playFilm();
+    }
+  };
+
+  /* ---------- still viewer ---------- */
+  var viewer = null, vImg, vCount, vTitle, vList = [], vIndex = 0, vName = "", vReturn = null;
+  function buildViewer() {
+    viewer = el("dialog", "viewer");
+    viewer.setAttribute("aria-label", "Stills");
+    var top = el("div", "viewer-top");
+    vTitle = el("p", "viewer-title");
+    var close = el("button", "viewer-btn viewer-close");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close");
+    close.appendChild(svgIcon("0 0 24 24", "5,5 19,19 12,12 19,5 5,19", ""));
+    close.addEventListener("click", function () { viewer.close(); });
+    top.appendChild(vTitle); top.appendChild(close);
+    vImg = el("img", "viewer-img");
+    var bar = el("div", "viewer-bar");
+    var prev = el("button", "viewer-btn");
+    prev.type = "button"; prev.setAttribute("aria-label", "Previous still");
+    prev.appendChild(svgIcon("0 0 24 24", "15,5 8,12 15,19", ""));
+    prev.addEventListener("click", function () { step(-1); });
+    vCount = el("p", "viewer-count");
+    var next = el("button", "viewer-btn");
+    next.type = "button"; next.setAttribute("aria-label", "Next still");
+    next.appendChild(svgIcon("0 0 24 24", "9,5 16,12 9,19", ""));
+    next.addEventListener("click", function () { step(1); });
+    bar.appendChild(prev); bar.appendChild(vCount); bar.appendChild(next);
+    viewer.appendChild(top); viewer.appendChild(vImg); viewer.appendChild(bar);
+    // Tapping the dark area around the picture closes the viewer.
+    viewer.addEventListener("click", function (e) { if (e.target === viewer || e.target === vImg.parentNode) viewer.close(); });
+    viewer.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+    });
+    // Swipe left or right on a phone.
+    var x0 = null;
+    vImg.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
+    vImg.addEventListener("pointerup", function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+    });
+    viewer.addEventListener("close", function () {
+      document.documentElement.classList.remove("viewer-open");
+      if (vReturn) vReturn.focus();
+    });
+    document.body.appendChild(viewer);
+  }
+  function showStill() {
+    vImg.src = vList[vIndex];
+    vImg.alt = vName + ", still " + (vIndex + 1) + " of " + vList.length;
+    vCount.textContent = (vIndex + 1) + " / " + vList.length;
+  }
+  function step(d) { vIndex = (vIndex + d + vList.length) % vList.length; showStill(); }
+  function openViewer(list, i, name, from) {
+    if (!viewer) buildViewer();
+    vList = list; vIndex = i; vName = name; vReturn = from;
+    vTitle.textContent = name;
+    showStill();
+    document.documentElement.classList.add("viewer-open");
+    if (viewer.showModal) viewer.showModal(); else viewer.setAttribute("open", "");
+  }
 
   /* ---------- services ---------- */
   var services = G.services || {};
@@ -286,10 +395,13 @@
 
   /* ---------- draft bar: lists what is still missing ---------- */
   var draft = $("draft");
-  if (missing.length && !G.hideDraftBar) {
+  var notes = [];
+  if (missing.length) notes.push("Still to add in content.js: " + missing.join(", ") + ".");
+  if (previews.length) notes.push("Preview files in use (swap for the finals): " + previews.join(", ") + ".");
+  if (notes.length && !G.hideDraftBar) {
     var p = el("p");
     p.appendChild(el("strong", "", "Draft. "));
-    p.appendChild(document.createTextNode("Still to add in content.js: " + missing.join(", ") + "."));
+    p.appendChild(document.createTextNode(notes.join(" ")));
     var hide = el("button", "", "Hide");
     hide.type = "button";
     hide.addEventListener("click", function () { draft.hidden = true; });
