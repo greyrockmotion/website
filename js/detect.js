@@ -19,7 +19,7 @@
     document.documentElement.classList.add("has-3d");
     // Fetch the 3D part now, in the background. Phones that get the film loop never download it.
     var js = document.createElement("script");
-    js.src = "js/build.js"; js.async = true;
+    js.src = "js/build.js?v=06"; js.async = true;
     js.onerror = function () {
       document.documentElement.classList.remove("has-3d");
       if (window.GREYROCK_HERO_FALLBACK) window.GREYROCK_HERO_FALLBACK();
