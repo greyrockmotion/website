@@ -20,6 +20,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="build.css">
+<script src="js/detect.js"></script>
 </head>
 <body>
 
@@ -31,8 +33,6 @@
   </a>
   <nav class="links" aria-label="Sections">
     <a href="#work">Work</a>
-    <a href="#services">Services</a>
-    <a href="#process">Process</a>
     <a href="#studio">Studio</a>
   </nav>
   <a class="btn btn-ember btn-small" href="#contact">Start a project</a>
@@ -40,23 +40,44 @@
 
 <main>
 
-  <!-- HERO -->
-  <section class="hero" aria-labelledby="hero-headline">
-    <div class="hero-stone" aria-hidden="true"></div>
-    <div class="hero-film" id="hero-film" aria-hidden="true"></div>
-    <svg class="seam seam-narrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="0" y1="100" x2="100" y2="80" pathLength="1" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <svg class="seam seam-wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="60" y1="0" x2="43" y2="100" pathLength="1" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <div class="hero-copy">
-      <h1 id="hero-headline"></h1>
-      <p class="hero-line" id="hero-line"></p>
-      <div class="hero-actions">
-        <a class="btn btn-ember" href="#work">Watch the work</a>
-        <a class="btn btn-line" href="#contact">Start a project</a>
+  <!-- HERO. With 3D: a long section whose first screen stays pinned (see build.css). Without: the v02 hero. -->
+  <section class="hero build" id="build" aria-labelledby="hero-headline">
+    <div class="build-pin">
+      <div class="stage" id="stage"></div>
+      <div class="build-film" id="build-film" hidden><img alt="" decoding="async"></div>
+      <span class="build-film-seam" aria-hidden="true"></span>
+      <div class="build-tags" id="build-tags" aria-hidden="true"></div>
+      <div class="build-scrim" aria-hidden="true"></div>
+      <div class="fault">
+        <div class="hero-stone" aria-hidden="true"></div>
+        <div class="hero-film" id="hero-film" aria-hidden="true"></div>
+        <svg class="seam seam-narrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="100" x2="100" y2="80" pathLength="1" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <svg class="seam seam-wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="60" y1="0" x2="43" y2="100" pathLength="1" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="hero-copy">
+          <h1 id="hero-headline"></h1>
+          <p class="hero-line" id="hero-line"></p>
+          <div class="hero-actions">
+            <a class="btn btn-ember only-3d" href="#build" id="build-start">Build it yourself</a>
+            <a class="text-link only-3d" href="#work">Watch the work</a>
+            <a class="btn btn-ember no-3d" href="#work">Watch the work</a>
+            <a class="text-link no-3d" href="#contact">Start a project</a>
+          </div>
+        </div>
       </div>
+      <div class="build-dock">
+        <div class="build-tod" id="build-tod">
+          <label for="build-tod-input" id="build-tod-label">Time of day</label>
+          <output id="build-tod-clock" for="build-tod-input"></output>
+          <input type="range" id="build-tod-input" min="0" max="1000" step="1" value="80">
+        </div>
+        <ol class="chapters" id="build-chapters"></ol>
+        <div class="build-rail" id="build-rail"></div>
+      </div>
+      <p class="build-drag" id="build-drag" aria-hidden="true"></p>
     </div>
   </section>
 
@@ -68,23 +89,6 @@
     </div>
   </section>
 
-  <!-- SERVICES -->
-  <section class="band band-tight" id="services" aria-labelledby="services-heading">
-    <div class="wrap">
-      <h2 id="services-heading"></h2>
-      <div class="services" id="services-list"></div>
-      <p class="also" id="services-also"></p>
-    </div>
-  </section>
-
-  <!-- PROCESS -->
-  <section class="band band-tight" id="process" aria-labelledby="process-heading">
-    <div class="wrap">
-      <h2 id="process-heading"></h2>
-      <ol class="steps" id="steps"></ol>
-    </div>
-  </section>
-
   <!-- STUDIO (light band) -->
   <section class="band band-light" id="studio" aria-labelledby="studio-heading">
     <div class="wrap studio">
@@ -93,6 +97,12 @@
         <p class="studio-lead" id="studio-lead"></p>
         <p id="studio-text"></p>
         <p class="studio-closing" id="studio-closing"></p>
+      </div>
+      <!-- what we make: a plain list, part of the studio band -->
+      <h3 class="makes-heading" id="services-heading"></h3>
+      <div class="makes">
+        <dl class="makes-list" id="services-list"></dl>
+        <p class="also" id="services-also"></p>
       </div>
     </div>
   </section>
@@ -122,7 +132,7 @@
           <textarea name="message" rows="4"></textarea>
         </label>
         <div class="wide form-foot">
-          <button class="btn btn-ember" type="submit" id="send">Send</button>
+          <button class="btn btn-line" type="submit" id="send">Send</button>
           <p class="form-note" id="form-note" role="status"></p>
         </div>
       </form>

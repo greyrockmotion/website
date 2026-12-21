@@ -37,21 +37,29 @@
 
   var heroFilm = $("hero-film");
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (hero.film && !calm) {
-    var v = el("video");
-    v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
-    v.preload = "auto";
-    if (hero.poster) v.poster = hero.poster;
-    v.src = hero.film;
-    heroFilm.appendChild(v);
-  } else if (hero.poster) {
-    var hp = el("img");
-    hp.src = hero.poster; hp.alt = "";
-    heroFilm.appendChild(hp);
-  } else if (!G.hideDraftBar) {
-    heroFilm.appendChild(el("p", "hero-film-note", "The hero film loop goes on this side."));
+  // The film loop is the top of the page when the 3D build is off (no WebGL, or less motion asked for).
+  var heroFilled = false;
+  function heroFallback() {
+    if (heroFilled) return;
+    heroFilled = true;
+    if (hero.film && !calm) {
+      var v = el("video");
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+      v.preload = "auto";
+      if (hero.poster) v.poster = hero.poster;
+      v.src = hero.film;
+      heroFilm.appendChild(v);
+    } else if (hero.poster) {
+      var hp = el("img");
+      hp.src = hero.poster; hp.alt = "";
+      heroFilm.appendChild(hp);
+    } else if (!G.hideDraftBar) {
+      heroFilm.appendChild(el("p", "hero-film-note", "The hero film loop goes on this side."));
+    }
   }
+  window.GREYROCK_HERO_FALLBACK = heroFallback;
+  if (!document.documentElement.classList.contains("has-3d")) heroFallback();
   if (!hero.film) missing.push("hero film loop");
 
   /* ---------- work ---------- */
@@ -154,10 +162,13 @@
     media.appendChild(frame);
 
     var text = el("div", "film-text");
-    text.appendChild(el("h3", "", f.title));
-    if (f.kind) text.appendChild(el("p", "film-kind", f.kind));
+    var head = el("div", "film-head");
+    head.appendChild(el("h3", "", f.title));
+    // kind and label read as one plain line: "Launch film, 45 seconds. Concept film."
+    var kind = [f.kind, f.label].filter(Boolean).join(". ");
+    if (kind) head.appendChild(el("p", "film-kind", kind + (f.label ? "." : "")));
+    text.appendChild(head);
     if (f.line) text.appendChild(el("p", "film-line", f.line));
-    if (f.label) text.appendChild(el("p", "film-label", f.label));
 
     // Stills open large in a viewer. Tall films keep them beside the text.
     if (stills.length) {
@@ -274,22 +285,12 @@
   var services = G.services || {};
   fill("services-heading", services.heading);
   (services.items || []).forEach(function (s) {
-    var d = el("div", "service");
-    d.appendChild(el("h3", "", s.title));
-    d.appendChild(el("p", "", s.text));
+    var d = el("div", "make");
+    d.appendChild(el("dt", "", s.title));
+    d.appendChild(el("dd", "", s.text));
     $("services-list").appendChild(d);
   });
   fill("services-also", services.also);
-
-  /* ---------- process ---------- */
-  var process = G.process || {};
-  fill("process-heading", process.heading);
-  (process.steps || []).forEach(function (s) {
-    var li = el("li", "step");
-    li.appendChild(el("h3", "", s.title));
-    li.appendChild(el("p", "", s.text));
-    $("steps").appendChild(li);
-  });
 
   /* ---------- studio ---------- */
   var studio = G.studio || {};
@@ -389,7 +390,12 @@
 
   /* ---------- top bar turns solid after the hero starts to leave ---------- */
   var top = document.querySelector(".top");
-  function onScroll() { top.classList.toggle("is-solid", window.scrollY > 40); }
+  function onScroll() {
+    // with the 3D build the bar stays clear until the build has scrolled past
+    var b = document.documentElement.classList.contains("has-3d") && document.querySelector(".build");
+    var line = b ? b.offsetTop + b.offsetHeight - window.innerHeight - 60 : 40;
+    top.classList.toggle("is-solid", window.scrollY > line);
+  }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 

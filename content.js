@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   GREYROCK MOTION WEBSITE: ALL THE TEXT AND DETAILS   (site v02)
+   GREYROCK MOTION WEBSITE: ALL THE TEXT AND DETAILS   (site v06, 3D)
 
    This is the only file you edit. Change the words between the
    quotation marks, save, and refresh the page in the browser.
@@ -30,6 +30,45 @@ window.GREYROCK = {
     film: "assets/films/greyrock_hero-loop_web_v03.mp4",
     poster: "assets/stills/hero-poster_v03.jpg",
     preview: false
+  },
+
+  /* ---------- THE 3D BUILD (top of the page) ----------
+     The visitor scrolls and the Linea tower is built in five steps.
+     name = the short word under the progress line. title and text = the words beside the model. */
+  build: {
+    film: "Linea Residences",                 // the film in THE FILMS that this model belongs to (its title, exactly)
+    dragHint: "Drag to turn it. Click a floor.",          // computers with a mouse
+    dragHintTouch: "Drag to turn it. Tap a floor.",      // phones and tablets
+    // The label beside a floor when a visitor points at it or taps it. {n} = the floor number, {floors} = 14.
+    floors: {
+      floor: "Floor {n} of {floors}",
+      floorText: "4 homes, 3 and 4 BHK",
+      ground: "Ground floor",
+      groundText: "Entrance lobby",
+      roof: "Roof",
+      roofText: "Sky deck, pool and clubhouse",
+      note: "On your project, this opens the floor plan."  // shown after a tap or click
+    },
+    chapters: [
+      { name: "Plan",
+        title: "It starts as a line on your plan.",
+        text: "Send us the drawings. We set out the plot, the road and the tower's footprint at true size.",
+        link: "Send a floor plan on WhatsApp",
+        linkMessage: "Hello Greyrock Motion. I would like to send you a floor plan." },
+      { name: "Floors",
+        title: "Then the floors go up.",
+        text: "Fourteen floors and 56 homes, each level where the drawing puts it." },
+      { name: "Facade",
+        title: "Then it gets its face.",
+        text: "Walls, balconies, glass, trees and the city around it. One model serves the film, the stills and the walkthrough." },
+      { name: "Light",
+        title: "Then we choose the light.",
+        text: "First light, noon or dusk. Move the time of day and see what your buyer will see." },
+      { name: "Film",
+        title: "And then it's a film.",
+        text: "The tower you just built is the one in the Linea launch film: a concept film, 45 seconds long.",
+        button: "Play the film" }
+    ]
   },
 
   /* ---------- THE FILMS ----------
@@ -104,7 +143,7 @@ window.GREYROCK = {
     ]
   },
 
-  /* ---------- SERVICES ---------- */
+  /* ---------- WHAT WE MAKE (a plain list inside the studio section) ---------- */
   services: {
     heading: "What we make",
     items: [
@@ -124,28 +163,17 @@ window.GREYROCK = {
     also: "We also make motion graphics, brand identities and landing pages."
   },
 
-  /* ---------- HOW IT WORKS ---------- */
-  process: {
-    heading: "How it works",
-    steps: [
-      { title: "Brief",      text: "Tell us about the project. A call or a WhatsApp message is enough to start." },
-      { title: "Concept",    text: "We send a script and storyboard. You approve the direction before we build anything." },
-      { title: "Production", text: "We build and finish the film: 3D, edit, colour and sound." },
-      { title: "Delivery",   text: "You get the final film in every format you need." }
-    ]
-  },
-
   /* ---------- THE STUDIO ---------- */
   studio: {
     heading: "The studio",
     lead: "Greyrock Motion is a film and visuals studio based in Ujjain and Indore.",
-    text: "We make a small number of films and finish each one properly: picture, motion and sound. The studio is led by Tanishq Borasi, trained in VFX and multimedia.",
-    closing: "The name comes from stone. Solid, cut clean, made to last."   // "" removes this line
+    text: "We make a small number of films and finish each one properly: picture, motion and sound. You approve the script and storyboard before we build anything. The studio is led by Tanishq Borasi, trained in VFX and multimedia.",
+    closing: ""   // an extra closing line. "" = none (v05 had: "The name comes from stone. Solid, cut clean, made to last.")
   },
 
   /* ---------- CONTACT SECTION ---------- */
   contactSection: {
-    heading: "Have a project coming up?",
+    heading: "Start a project",
     line: "Send the floor plan, the brief, or just a message.",
     needs: ["Launch film", "3D walkthrough", "Ad film", "Something else"]
   },
