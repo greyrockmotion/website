@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linea Residences, built in 3D | Greyrock Motion</title>
+<meta name="description" content="Greyrock Motion is a film and visuals studio in Ujjain and Indore. Launch films, 3D walkthroughs and ad films for builders, hotels and brands.">
+<meta name="theme-color" content="#121315">
+<meta property="og:title" content="Greyrock Motion">
+<meta property="og:description" content="Launch films, 3D walkthroughs and ad films for builders, hotels and brands in Ujjain and Indore.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://greyrockmotion.com/v10/linea.html">
+<meta property="og:image" content="https://greyrockmotion.com/v10/assets/stills/home-01-elevation_v03.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://greyrockmotion.com/v10/linea.html">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="style.css?v=06">
+<link rel="stylesheet" href="build.css?v=06">
+<link rel="stylesheet" href="linea.css?v=07">
+<script src="js/detect.js?v=06"></script>
+</head>
+<body>
+
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="top" id="top">
+  <a class="lockup" href="index.html" aria-label="Greyrock Motion, back to the index">
+    <img class="logo" src="assets/greyrock-logo.svg" alt="Greyrock Motion" width="1218" height="348">
+  </a>
+  <nav class="links" aria-label="Sections">
+    <a href="index.html">Index</a>
+    <a href="index.html#work">Work</a>
+  </nav>
+  <a class="btn btn-ember btn-small" href="#contact">Start a project</a>
+</header>
+
+<main>
+
+  <!-- HERO. With 3D: a long section whose first screen stays pinned (see build.css). Without: the v02 hero. -->
+  <section class="hero build" id="build" aria-labelledby="hero-headline">
+    <div class="build-pin">
+      <div class="stage" id="stage"></div>
+      <div class="build-film" id="build-film" hidden><img alt="" decoding="async"></div>
+      <span class="build-film-seam" aria-hidden="true"></span>
+      <div class="build-tags" id="build-tags" aria-hidden="true"></div>
+      <div class="build-scrim" aria-hidden="true"></div>
+      <div class="fault">
+        <div class="hero-stone" aria-hidden="true"></div>
+        <div class="hero-film" id="hero-film" aria-hidden="true"></div>
+        <svg class="seam seam-narrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="100" x2="100" y2="80" pathLength="1" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <svg class="seam seam-wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="60" y1="0" x2="43" y2="100" pathLength="1" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="hero-copy">
+          <h1 id="hero-headline"></h1>
+          <p class="hero-line" id="hero-line"></p>
+          <div class="hero-actions">
+            <a class="btn btn-ember only-3d" href="#build" id="build-start">Build it yourself</a>
+            <a class="text-link only-3d" href="#work">Watch the work</a>
+            <a class="btn btn-ember no-3d" href="#work">Watch the work</a>
+            <a class="text-link no-3d" href="#contact">Start a project</a>
+          </div>
+        </div>
+      </div>
+      <div class="build-dock">
+        <div class="build-tod" id="build-tod">
+          <label for="build-tod-input" id="build-tod-label">Time of day</label>
+          <output id="build-tod-clock" for="build-tod-input"></output>
+          <input type="range" id="build-tod-input" min="0" max="1000" step="1" value="80">
+        </div>
+        <ol class="chapters" id="build-chapters"></ol>
+        <div class="build-rail" id="build-rail"></div>
+      </div>
+      <p class="build-drag" id="build-drag" aria-hidden="true"></p>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="band" id="work" aria-labelledby="work-heading">
+    <div class="wrap">
+      <h2 id="work-heading"></h2>
+      <div class="films" id="films"></div>
+    </div>
+  </section>
+
+  <!-- STUDIO (light band) -->
+  <section class="band band-light" id="studio" aria-labelledby="studio-heading">
+    <div class="wrap studio">
+      <h2 id="studio-heading"></h2>
+      <div class="studio-body">
+        <p class="studio-lead" id="studio-lead"></p>
+        <p id="studio-text"></p>
+        <p class="studio-closing" id="studio-closing"></p>
+      </div>
+      <!-- what we make: a plain list, part of the studio band -->
+      <h3 class="makes-heading" id="services-heading"></h3>
+      <div class="makes">
+        <dl class="makes-list" id="services-list"></dl>
+        <p class="also" id="services-also"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="band" id="contact" aria-labelledby="contact-heading">
+    <div class="wrap contact">
+      <div class="contact-intro">
+        <h2 id="contact-heading"></h2>
+        <p class="contact-line" id="contact-line"></p>
+        <div class="contact-actions" id="contact-actions"></div>
+      </div>
+      <form class="form" id="form" novalidate>
+        <label>Name
+          <input type="text" name="name" autocomplete="name" required>
+        </label>
+        <label>Company
+          <input type="text" name="company" autocomplete="organization">
+        </label>
+        <label>Phone
+          <input type="tel" name="phone" autocomplete="tel" inputmode="tel">
+        </label>
+        <label>What do you need?
+          <select name="need" id="need"></select>
+        </label>
+        <label class="wide">Message
+          <textarea name="message" rows="4"></textarea>
+        </label>
+        <div class="wide form-foot">
+          <button class="btn btn-line" type="submit" id="send">Send</button>
+          <p class="form-note" id="form-note" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <img class="foot-logo" src="assets/greyrock-logo.svg" alt="Greyrock Motion" width="1218" height="348" loading="lazy">
+    </div>
+    <ul class="foot-list" id="foot-list"></ul>
+    <p class="foot-legal" id="foot-legal"></p>
+  </div>
+</footer>
+
+<div class="draft" id="draft" hidden></div>
+
+<noscript>
+  <p style="padding:2rem;color:#ECE8E1;background:#121315">Greyrock Motion makes launch films, 3D walkthroughs and ad films for builders, hotels and brands in Ujjain and Indore. Please turn on JavaScript to see the page.</p>
+</noscript>
+
+<script src="content.js?v=07"></script>
+<script src="site.js?v=07"></script>
+</body>
+</html>
