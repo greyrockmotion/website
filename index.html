@@ -4,160 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greyrock Motion | Launch films, 3D walkthroughs and ad films in Ujjain and Indore</title>
-<meta name="description" content="Greyrock Motion is a film and visuals studio in Ujjain and Indore. Launch films, 3D walkthroughs and ad films for builders, hotels and brands.">
-<meta name="theme-color" content="#121315">
+<meta name="claude:search" content="The front page of Greyrock Motion, a film and 3D studio. A stepwell with a pavilion and water is drawn live in 3D behind the page: the view follows the pointer, the water ripples, and a switch shows the 3D model under the finished picture. Contact flies the view through a carved arch into a sunlit hall. Below the top are the studio's films to play, what the studio makes, and how to get in touch.">
+<meta name="description" content="Greyrock Motion is a film and 3D studio in Ujjain and Indore. Launch films, 3D walkthroughs and ad films for builders, hotels and brands.">
+<meta name="theme-color" content="#1E2328">
 <meta property="og:title" content="Greyrock Motion">
 <meta property="og:description" content="Launch films, 3D walkthroughs and ad films for builders, hotels and brands in Ujjain and Indore.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://greyrockmotion.com/">
-<meta property="og:image" content="https://greyrockmotion.com/assets/stills/home-01-elevation_v03.jpg">
-<meta property="og:image:width" content="1920">
-<meta property="og:image:height" content="1080">
+<meta property="og:image" content="https://greyrockmotion.com/assets/world/poster-wide.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://greyrockmotion.com/">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=06">
-<link rel="stylesheet" href="build.css?v=06">
-<script src="js/detect.js?v=06"></script>
+<!-- v13: the first picture. Phones get a small still (36 KB), computers the wide one; the live 3D fades in over it. -->
+<link rel="preload" as="image" href="assets/world/poster-tall-s.jpg?v=13" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/world/poster-wide.jpg?v=11" media="not all and (max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bodoni-moda-display-400-italic_v02.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css?v=14">
 </head>
-<body>
+<body class="is-loading is-pale">
 
-<a class="skip" href="#work">Skip to the work</a>
+<!-- the stepwell and the contact hall behind it: one live 3D picture behind the whole page (world.js). The still is shown first (v13), until the live one is ready,
+     and stays when the browser cannot draw it or the visitor asked for less motion. -->
+<div class="world-still-pic" aria-hidden="true"></div>
+<canvas class="world" id="world" aria-hidden="true"></canvas>
 
-<header class="top" id="top">
-  <a class="lockup" href="#top">
-    <img class="logo" src="assets/greyrock-logo.svg" alt="Greyrock Motion" width="1218" height="348">
-  </a>
-  <nav class="links" aria-label="Sections">
-    <a href="#work">Work</a>
-    <a href="#studio">Studio</a>
+<!-- the curtain: covers the page until there is a picture to show, and when leaving for another page -->
+<div class="curtain" aria-hidden="true">
+  <span class="curtain-mark"></span>
+  <span class="curtain-line"><i id="curtain-fill"></i></span>
+</div>
+<!-- v13: this small script lifts the curtain without waiting for any file: 1.5 seconds after the page began (a fast computer
+     has the live 3D by then, and home.js opens on it). On a slow line the styles arrive later than that: then the curtain
+     is never shown and the page starts with the picture. -->
+<script>
+(function () {
+  var d = document, b = d.body, O = window.GREYROCK_OPEN = { lift: 0, late: false, words: 0 };
+  O.up = function () {
+    if (O.lift) return;
+    O.lift = performance.now(); O.late = !(window.GREYROCK_WORLD && window.GREYROCK_WORLD.mode === "live");
+    if (O.late) b.classList.add("is-late");
+    b.classList.remove("is-loading"); d.dispatchEvent(new Event("greyrock:opening"));
+  };
+  O.go = function () { var w = 650 - performance.now(); if (w > 0) setTimeout(O.up, w); else O.up(); };
+  var wait = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1500 - performance.now();
+  if (wait > 0) setTimeout(O.up, wait); else { b.classList.add("no-curtain"); O.up(); }      // the styles came in late: no curtain at all, the page starts with the picture
+})();
+</script>
+
+<header class="bar" id="bar">
+  <a class="mark" href="#top" aria-label="Greyrock Motion, top of the page"><span class="mark-logo"></span></a>
+  <nav class="bar-links" aria-label="Main">
+    <a href="#work" data-roll data-stone="0">Work</a>
+    <a href="#studio" data-roll data-stone="1">Studio</a>
+    <a href="#contact" data-roll data-stone="2">Contact</a>
   </nav>
-  <a class="btn btn-ember btn-small" href="#contact">Start a project</a>
+  <!-- the tiny sound on hover (sound.js): on or off. Browsers allow it from the first click on. -->
+  <button class="sound-btn" id="sound" type="button" aria-pressed="true" aria-label="Sound"><i></i><i></i><i></i><i></i></button>
+  <button class="menu-btn" id="menu-open" type="button" aria-expanded="false" aria-controls="menu">
+    <span data-roll>Menu</span><span class="menu-btn-icon" aria-hidden="true"><i></i><i></i></span>
+  </button>
 </header>
+
+<!-- what the picture shows: the finished place, or the 3D model under it (world.js draws both) -->
+<div class="view-switch" id="view-switch" role="group" aria-label="What the picture shows">
+  <button type="button" class="is-on" data-view="finished" aria-pressed="true">Finished</button>
+  <button type="button" data-view="model" aria-pressed="false">3D model</button>
+</div>
+
+<!-- full-screen menu: the projects; each one plays behind the list when pointed at -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="menu-films" id="menu-films" aria-hidden="true"></div>
+  <div class="menu-inner">
+    <ol class="menu-list" id="menu-list"></ol>
+    <div class="menu-foot">
+      <a href="#contact" data-close>Start a project</a>
+      <a id="menu-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="menu-mail" href="#">Email</a>
+      <a id="menu-ig" href="#" target="_blank" rel="noopener">Instagram</a>
+    </div>
+  </div>
+  <button class="menu-btn is-close" id="menu-close" type="button">
+    <span>Close</span><span class="menu-btn-icon" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</div>
 
 <main>
 
-  <!-- HERO. With 3D: a long section whose first screen stays pinned (see build.css). Without: the v02 hero. -->
-  <section class="hero build" id="build" aria-labelledby="hero-headline">
-    <div class="build-pin">
-      <div class="stage" id="stage"></div>
-      <div class="build-film" id="build-film" hidden><img alt="" decoding="async"></div>
-      <span class="build-film-seam" aria-hidden="true"></span>
-      <div class="build-tags" id="build-tags" aria-hidden="true"></div>
-      <div class="build-scrim" aria-hidden="true"></div>
-      <div class="fault">
-        <div class="hero-stone" aria-hidden="true"></div>
-        <div class="hero-film" id="hero-film" aria-hidden="true"></div>
-        <svg class="seam seam-narrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="0" y1="100" x2="100" y2="80" pathLength="1" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <svg class="seam seam-wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="60" y1="0" x2="43" y2="100" pathLength="1" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <div class="hero-copy">
-          <h1 id="hero-headline"></h1>
-          <p class="hero-line" id="hero-line"></p>
-          <div class="hero-actions">
-            <a class="btn btn-ember only-3d" href="#build" id="build-start">Build it yourself</a>
-            <a class="text-link only-3d" href="#work">Watch the work</a>
-            <a class="btn btn-ember no-3d" href="#work">Watch the work</a>
-            <a class="text-link no-3d" href="#contact">Start a project</a>
-          </div>
+  <section class="hero" id="top" aria-labelledby="hero-title" data-world-hold>
+    <!-- one centred column: what we make, the big heading (a line in the italic, a line in the plain face), one line, two buttons -->
+    <div class="hero-copy">
+      <p class="hero-label" id="hero-label"></p>
+      <h1 class="hero-title" id="hero-title" data-ink>
+        <span class="ln ln-a"><span id="hero-top"></span></span>
+        <span class="ln ln-b"><span id="hero-bottom"></span></span>
+      </h1>
+      <div class="hero-below">
+        <p class="hero-text" id="hero-text"></p>
+        <div class="hero-actions">
+          <a class="pill" id="hero-cta" href="#work" data-magnet data-roll></a>
+          <a class="text-link" id="hero-cta2" href="#contact" data-roll></a>
         </div>
-      </div>
-      <div class="build-dock">
-        <div class="build-tod" id="build-tod">
-          <label for="build-tod-input" id="build-tod-label">Time of day</label>
-          <output id="build-tod-clock" for="build-tod-input"></output>
-          <input type="range" id="build-tod-input" min="0" max="1000" step="1" value="80">
-        </div>
-        <ol class="chapters" id="build-chapters"></ol>
-        <div class="build-rail" id="build-rail"></div>
-      </div>
-      <p class="build-drag" id="build-drag" aria-hidden="true"></p>
-    </div>
-  </section>
-
-  <!-- WORK -->
-  <section class="band" id="work" aria-labelledby="work-heading">
-    <div class="wrap">
-      <h2 id="work-heading"></h2>
-      <div class="films" id="films"></div>
-    </div>
-  </section>
-
-  <!-- STUDIO (light band) -->
-  <section class="band band-light" id="studio" aria-labelledby="studio-heading">
-    <div class="wrap studio">
-      <h2 id="studio-heading"></h2>
-      <div class="studio-body">
-        <p class="studio-lead" id="studio-lead"></p>
-        <p id="studio-text"></p>
-        <p class="studio-closing" id="studio-closing"></p>
-      </div>
-      <!-- what we make: a plain list, part of the studio band -->
-      <h3 class="makes-heading" id="services-heading"></h3>
-      <div class="makes">
-        <dl class="makes-list" id="services-list"></dl>
-        <p class="also" id="services-also"></p>
       </div>
     </div>
   </section>
 
-  <!-- CONTACT -->
-  <section class="band" id="contact" aria-labelledby="contact-heading">
-    <div class="wrap contact">
-      <div class="contact-intro">
-        <h2 id="contact-heading"></h2>
-        <p class="contact-line" id="contact-line"></p>
-        <div class="contact-actions" id="contact-actions"></div>
-      </div>
-      <form class="form" id="form" novalidate>
-        <label>Name
-          <input type="text" name="name" autocomplete="name" required>
-        </label>
-        <label>Company
-          <input type="text" name="company" autocomplete="organization">
-        </label>
-        <label>Phone
-          <input type="tel" name="phone" autocomplete="tel" inputmode="tel">
-        </label>
-        <label>What do you need?
-          <select name="need" id="need"></select>
-        </label>
-        <label class="wide">Message
-          <textarea name="message" rows="4"></textarea>
-        </label>
-        <div class="wide form-foot">
-          <button class="btn btn-line" type="submit" id="send">Send</button>
-          <p class="form-note" id="form-note" role="status"></p>
-        </div>
-      </form>
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="work-head">
+      <h2 id="work-title">Selected work</h2>
+      <p class="work-count" id="work-count"></p>
     </div>
+    <ol class="rows" id="rows"></ol>
+  </section>
+
+  <section class="studio" id="studio" aria-labelledby="studio-title" data-world-cover>
+    <h2 class="studio-title" id="studio-title"></h2>
+    <p class="studio-lead" id="studio-lead" data-ink></p>
+    <div class="studio-body">
+      <p class="studio-text" id="studio-text"></p>
+      <h3 class="makes-title" id="makes-title"></h3>
+      <dl class="makes" id="makes"></dl>
+      <p class="makes-also" id="makes-also"></p>
+    </div>
+  </section>
+
+  <!-- the contact hall. A click on any Contact link flies there (home.js, world.js); scrolling down to it works as well -->
+  <section class="contact" id="contact" aria-labelledby="contact-title" data-world-end>
+    <div class="contact-in" id="contact-in">
+      <h2 class="contact-title" id="contact-title" data-ink>
+        <span class="ln-a" id="contact-top"></span>
+        <span class="ln-b" id="contact-bottom"></span>
+      </h2>
+      <p class="contact-line" id="contact-line"></p>
+      <div class="contact-actions">
+        <a class="pill" id="contact-wa" href="#" target="_blank" rel="noopener" data-magnet data-roll>Message on WhatsApp</a>
+        <a class="pill pill-line" id="contact-mail" href="#" data-magnet data-roll>Email the studio</a>
+      </div>
+      <p class="contact-reply" id="contact-reply"></p>
+    </div>
+    <footer class="foot">
+      <span class="foot-logo" role="img" aria-label="Greyrock Motion"></span>
+      <p id="foot-cities"></p>
+      <p><a id="foot-ig" href="#" target="_blank" rel="noopener"></a></p>
+      <p id="foot-year"></p>
+    </footer>
   </section>
 
 </main>
 
-<footer class="foot">
-  <div class="wrap foot-in">
-    <div class="foot-brand">
-      <img class="foot-logo" src="assets/greyrock-logo.svg" alt="Greyrock Motion" width="1218" height="348" loading="lazy">
-    </div>
-    <ul class="foot-list" id="foot-list"></ul>
-    <p class="foot-legal" id="foot-legal"></p>
+<!-- film player: opens over the page -->
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Film" hidden>
+  <div class="player-stage" id="player-stage">
+    <div class="player-frame" id="player-frame"></div>
+    <div class="player-still" id="player-still" hidden></div>
   </div>
-</footer>
+  <!-- a project with stills: the film and its stills, small. Beside the film on computers, under it on phones -->
+  <div class="player-strip" id="player-strip" role="group" aria-label="The film and its stills" hidden></div>
+  <div class="player-text">
+    <p class="player-title" id="player-title"></p>
+    <p class="player-line" id="player-line"></p>
+  </div>
+  <button class="menu-btn is-close" id="player-close" type="button">
+    <span>Close</span><span class="menu-btn-icon" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</div>
 
-<div class="draft" id="draft" hidden></div>
+<!-- the preview that follows the pointer over the work list, and the ring round the pointer (computers only) -->
+<div class="peek" id="peek" aria-hidden="true"><div class="peek-in" id="peek-in"></div><span class="peek-label" id="peek-label">Play</span></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
 
-<noscript>
-  <p style="padding:2rem;color:#ECE8E1;background:#121315">Greyrock Motion makes launch films, 3D walkthroughs and ad films for builders, hotels and brands in Ujjain and Indore. Please turn on JavaScript to see the page.</p>
-</noscript>
-
-<script src="content.js?v=06"></script>
-<script src="site.js?v=06"></script>
+<noscript><style>.curtain{display:none}.hero-title .ln>span{transform:none}</style></noscript>
+<script src="content.js?v=14"></script>
+<script src="sound.js?v=13"></script>
+<script src="home.js?v=14"></script>
+<script src="ink.js?v=13"></script>
+<script src="world.js?v=13"></script>
 </body>
 </html>

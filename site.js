@@ -2,9 +2,9 @@
    You should not need to edit this file. */
 (function () {
   "use strict";
-
   var G = window.GREYROCK || {};
   var contact = G.contact || {};
+
   var missing = [];
 
   function $(id) { return document.getElementById(id); }
@@ -103,7 +103,7 @@
     if (!f.video) missing.push("film file for " + f.title);
     else if (!f.poster) missing.push("still picture for " + f.title);
     if (f.videoVertical && !f.posterVertical) missing.push("9:16 still picture for " + f.title);
-    if (f.preview) previews.push(f.title);
+    if (f.preview === true) previews.push(f.title);        // a file name here is the short film for the mouse, not a warning
   });
 
   function buildFilm(f) {
@@ -168,7 +168,7 @@
     var kind = [f.kind, f.label].filter(Boolean).join(". ");
     if (kind) head.appendChild(el("p", "film-kind", kind + (f.label ? "." : "")));
     text.appendChild(head);
-    if (f.line) text.appendChild(el("p", "film-line", f.line));
+    if (f.line) text.appendChild(el("p", "film-line", f.line + (f.silent ? " No sound." : "")));
 
     // Stills open large in a viewer. Tall films keep them beside the text.
     if (stills.length) {
@@ -295,8 +295,8 @@
   /* ---------- studio ---------- */
   var studio = G.studio || {};
   fill("studio-heading", studio.heading);
-  fill("studio-lead", studio.lead);
-  fill("studio-text", studio.text);
+  fill("studio-lead", studio.leadLinea || studio.lead);     // the project page keeps its own two lines
+  fill("studio-text", studio.textLinea || studio.text);
   fill("studio-closing", studio.closing);
 
   /* ---------- contact ---------- */

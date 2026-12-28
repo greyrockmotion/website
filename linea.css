@@ -1,0 +1,41 @@
+/* Linea project page (linea.html): set in the front page's typefaces, Bodoni Moda Italic and Geist (v14).
+   Loaded after style.css and build.css. Big headings in the italic, everything else in the plain sans.
+   The same typeface lines stand in home.css. */
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(assets/fonts/geist-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Bodoni Moda Display"; font-style: italic; font-weight: 300; font-display: swap; src: url(assets/fonts/bodoni-moda-display-400-italic_v02.woff2) format("woff2"); }
+@font-face { font-family: "Bodoni Moda Middle"; font-style: italic; font-weight: 300; font-display: swap; src: url(assets/fonts/bodoni-moda-middle-400-italic_v02.woff2) format("woff2"); }
+@font-face { font-family: "Bodoni Moda Text"; font-style: italic; font-weight: 400; font-display: swap; src: url(assets/fonts/bodoni-moda-text-400-italic_v02.woff2) format("woff2"); }
+/* The typefaces (v14, chosen by Tanishq on 29 Dec 2026): Bodoni Moda Italic for the big lines, Geist for everything else.
+   The measures say how this italic is set: --serif-fit its size, --serif-track added to its letter spacing. */
+:root {
+  --sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: "Bodoni Moda Display", "Bodoni 72", Didot, Georgia, serif;            /* big italic lines */
+  --serif-mid: "Bodoni Moda Middle", "Bodoni 72", Didot, Georgia, serif;         /* the same italic for lines of 28 to 70 px: stronger hairlines */
+  --serif-small: "Bodoni Moda Text", "Bodoni 72", Didot, Georgia, serif;         /* the same italic at text size */
+  --serif-fit: .86; --serif-track: -.04em; --plain-fit: 1; --plain-track: 0em; --plain-weight: 450; --plain-gap: 0em;
+}
+:root {
+  --basalt: #22272F;          /* the front page's slate */
+  --graphite: #2C3139;
+  --limestone: #E4E2DD;
+  --ember: #E8622A;           /* the logo's orange: the 3D build's outline and the progress line */
+  --ember-hot: #F07A45;
+  --font: var(--sans);
+}
+body { font-stretch: normal; letter-spacing: -.006em; }
+/* the big lines: the light italic. It draws smaller than a bold sans at the same size, so it is set larger. */
+h1, h2, .hero h1, .chapter-title, .studio-lead { font-family: var(--serif-mid); font-style: italic; font-weight: 300; font-stretch: normal; letter-spacing: calc(-.02em + var(--serif-track)); }
+.hero h1 { font-size: calc(clamp(3rem, 5.8vw, 6.3rem) * var(--serif-fit)); line-height: .98; }
+h2 { font-size: calc(clamp(2.3rem, 3.9vw, 3.6rem) * var(--serif-fit)); line-height: 1.04; }
+.chapter-title { font-size: calc(clamp(2.1rem, 3.6vw, 3.3rem) * var(--serif-fit)); line-height: 1.04; }
+.studio-lead { font-size: calc(clamp(1.8rem, 3.1vw, 2.75rem) * var(--serif-fit)); line-height: 1.14; }
+/* the words that rise one by one are cut off at their boxes: an italic leans out of its box, so each box gets room */
+.has-3d .w { padding: .06em .16em .26em; margin: -.06em -.16em -.26em; }
+h3, .make dt, .studio-closing { font-weight: 500; }
+.btn { border-radius: 99px; font-weight: 500; letter-spacing: -.01em; }
+.btn-ember { background: #F5F4F0; color: var(--basalt); }
+.btn-ember:hover { background: #FFFFFF; }
+@media (max-width: 760px) {
+  .hero h1 { font-size: calc(clamp(2.8rem, 12.4vw, 4.2rem) * var(--serif-fit)); }
+  .chapter-title { font-size: calc(clamp(1.85rem, 8.2vw, 2.5rem) * var(--serif-fit)); }
+}
