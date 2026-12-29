@@ -1,4 +1,4 @@
-/* Greyrock Motion, front page (v14). Text and films come from content.js (window.GREYROCK).
+/* Greyrock Motion, front page (v15). Text and films come from content.js (window.GREYROCK).
    The stepwell behind the page is world.js; this file is the page on top of it.
    v13: the curtain goes up on the still picture as soon as that is there; the live 3D takes over when it is ready.
    The pictures of the work list are small and wait until the top of the page is shown. */
@@ -635,6 +635,35 @@
   stillBox.addEventListener("click", function () { if (set && performance.now() - swiped > 350) showStill(set.at + 1); });
   function lineOf(f) { return [f.line, f.silent ? "No sound." : ""].filter(Boolean).join(" "); }
 
+  /* v15: the sound of the films. A film starts with its sound, because the visitor has just clicked it (browsers allow that).
+     If a browser still refuses, the film starts muted and the button says "Tap for sound". The button and the film's own
+     controls stay in step, and the choice holds for the next films until the browser tab is closed. */
+  var soundBtn = $("player-sound"), refused = false;
+  function wantSound() { try { return sessionStorage.getItem("greyrock-film-sound") !== "off"; } catch (err) { return true; } }
+  function keepSound(on) { try { sessionStorage.setItem("greyrock-film-sound", on ? "on" : "off"); } catch (err) {} }
+  function film() { return frame.querySelector("video"); }
+  function heard(v) { return !v.muted && v.volume > 0; }
+  function markSound() {
+    var v = film(); if (!v) return;
+    var on = heard(v);
+    soundBtn.classList.toggle("is-on", on); soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    $("player-sound-word").textContent = on ? "Sound on" : refused ? "Tap for sound" : "Sound off";
+  }
+  function startFilm(v) {
+    var p = v.play();
+    if (p && p.catch) p.catch(function (err) {
+      if (!err || err.name !== "NotAllowedError" || v.muted || v !== film()) return;
+      refused = true; v.muted = true; markSound(); play(v);
+    });
+  }
+  soundBtn.addEventListener("click", function () {
+    var v = film(); if (!v) return;
+    var on = !heard(v);
+    refused = false; v.muted = !on; if (on && v.volume === 0) v.volume = 1;
+    keepSound(on); markSound();
+    if (on && v.paused && !v.ended && !player.classList.contains("is-still")) play(v);
+  });
+
   function openPlayer(f) {
     var tall = narrow() ? !!(f.videoVertical || f.tall) : f.tall;
     var src = narrow() && f.videoVertical ? f.videoVertical : f.video;
@@ -642,8 +671,15 @@
     frame.innerHTML = "";
     frame.classList.toggle("is-tall", tall);
     var v = el("video"); v.controls = true; v.playsInline = true; v.autoplay = true; v.poster = poster; v.src = src;
-    v.muted = !!f.silent;                                        // these files have no sound track
-    frame.appendChild(v);
+    refused = false; v.muted = !!f.silent || !wantSound();
+    soundBtn.hidden = !!f.silent;                                // a film without a sound track has no sound button
+    v.addEventListener("volumechange", function () {              // the film's own controls were used
+      if (v !== film() || f.silent) return;
+      if (heard(v)) refused = false;
+      if (!refused) keepSound(heard(v));
+      markSound();
+    });
+    frame.appendChild(v); markSound();
     buildStrip(f, poster);
     $("player-title").textContent = f.title + (f.kind ? ". " + f.kind : "");
     $("player-line").textContent = lineOf(f);
@@ -652,7 +688,7 @@
     requestAnimationFrame(function () { player.classList.add("is-open"); });
     hold(true);
     $("player-close").focus({ preventScroll: true });
-    play(v);
+    startFilm(v);
   }
   function closePlayer() {
     if (!playerOpen) return;

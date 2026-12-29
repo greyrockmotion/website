@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   GREYROCK MOTION WEBSITE: ALL THE TEXT AND DETAILS   (site v14)
+   GREYROCK MOTION WEBSITE: ALL THE TEXT AND DETAILS   (site v15)
 
    index.html (the front page) and linea.html (the Linea project page
    with the 3D build) both read this file.
@@ -101,7 +101,8 @@ window.GREYROCK = {
              when tapped. Two files lie next to each one: "-thumb.jpg" (480 px, the
              strip) and "-m.jpg" (1280 px, for phones). The still itself is 2560 px.
      stillNames: the words shown with each still, in the same order
-     silent: true = the film has no sound track. The player says so.
+     silent: true = the film has no sound track. The player says so and hides its sound button.
+             (Since v15 every film has sound. Where the music comes from: READ-ME.txt)
      preview: a short film without sound, shown when the mouse is over the title */
   work: {
     heading: "Selected work",
@@ -129,23 +130,21 @@ window.GREYROCK = {
         year: "2026",
         line: "A colony of 88 plots, from the lines on the plan to the first homes: the roads, the gate, the garden and its temple. A concept film. The colony is not a real project.",
         format: "wide",
-        silent: true,                // no licensed music yet
-        video: "assets/films/greyrock_colony-film_web_v01.mp4",
+        video: "assets/films/greyrock_colony-film_web_v02.mp4",
         poster: "assets/stills/colony-poster_v01.jpg",
-        videoVertical: "assets/films/greyrock_colony-film-V_web_v01.mp4",
+        videoVertical: "assets/films/greyrock_colony-film-V_web_v02.mp4",
         posterVertical: "assets/stills/colony-poster-V_v01.jpg",
         preview: "assets/films/greyrock_colony_preview_v01.mp4"
       },
       {
         show: true,
         title: "Private Residence",
-        kind: "3D walkthrough, 21 seconds, and six stills",
+        kind: "3D walkthrough, 22 seconds, and six stills",
         label: "Studio project",
         year: "2026",
-        line: "A three-floor home, built in 3D from the architect's floor plan. The tour goes from the front door, through the round foyer and the courtyard, into the living room, and ends outside at dusk.",
+        line: "A three-floor home, built in 3D from the architect's floor plan. The film opens on the front at dusk, then goes in: from the front door, through the round foyer and the courtyard, into the living room.",
         format: "vertical",
-        silent: true,                // no licensed music yet
-        video: "assets/films/greyrock_house-tour-V_web_v02.mp4",
+        video: "assets/films/greyrock_house-film-V_web_v03.mp4",
         poster: "assets/stills/house-tour-poster-V_v02.jpg",
         preview: "assets/films/greyrock_house-tour_preview_v02.mp4",
         stills: [
@@ -173,9 +172,7 @@ window.GREYROCK = {
         year: "2026",
         line: "An evening at a heritage hotel: lamps along the path, the courtyard, a room that looks out to the temple, the pool at dusk. A concept film, built in 3D. The hotel is not a real place.",
         format: "vertical",
-        silent: true,                // no licensed music yet
-        // v02 = the After Effects cut from the final frames (25 Dec). Not approved by ear or eye yet.
-        video: "assets/films/greyrock_hotel-film-V_web_v02.mp4",
+        video: "assets/films/greyrock_hotel-film-V_web_v03.mp4",
         poster: "assets/stills/hotel-poster-V_v01.jpg",
         preview: "assets/films/greyrock_hotel_preview_v02.mp4"
       },

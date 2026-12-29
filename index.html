@@ -20,7 +20,7 @@
 <link rel="preload" as="image" href="assets/world/poster-wide.jpg?v=11" media="not all and (max-aspect-ratio: 4/5)" fetchpriority="high">
 <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bodoni-moda-display-400-italic_v02.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home.css?v=14">
+<link rel="stylesheet" href="home.css?v=15">
 </head>
 <body class="is-loading is-pale">
 
@@ -164,6 +164,9 @@
     <p class="player-title" id="player-title"></p>
     <p class="player-line" id="player-line"></p>
   </div>
+  <button class="menu-btn player-sound" id="player-sound" type="button" aria-pressed="true" aria-label="Film sound">
+    <span class="player-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="player-sound-word">Sound on</span>
+  </button>
   <button class="menu-btn is-close" id="player-close" type="button">
     <span>Close</span><span class="menu-btn-icon" aria-hidden="true"><i></i><i></i></span>
   </button>
@@ -174,9 +177,9 @@
 <div class="cursor" id="cursor" aria-hidden="true"></div>
 
 <noscript><style>.curtain{display:none}.hero-title .ln>span{transform:none}</style></noscript>
-<script src="content.js?v=14"></script>
+<script src="content.js?v=15"></script>
 <script src="sound.js?v=13"></script>
-<script src="home.js?v=14"></script>
+<script src="home.js?v=15"></script>
 <script src="ink.js?v=13"></script>
 <script src="world.js?v=13"></script>
 </body>

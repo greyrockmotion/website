@@ -149,7 +149,10 @@
       frame.textContent = "";
       frame.appendChild(vid);
       var started = vid.play();
-      if (started && started.catch) started.catch(function () {});
+      // the visitor clicked, so the film starts with its sound; if a browser still refuses, it starts muted (its own controls bring the sound back)
+      if (started && started.catch) started.catch(function (err) {
+        if (err && err.name === "NotAllowedError" && !vid.muted) { vid.muted = true; var again = vid.play(); if (again && again.catch) again.catch(function () {}); }
+      });
       vid.focus();
     }
     art.playFilm = playFilm;     // used by the 3D mock-ups to start a film
